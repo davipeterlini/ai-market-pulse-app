@@ -15,7 +15,7 @@ on:
 
 env:
   PROJECT_ID: ${{ secrets.PROJECT_ID }}
-  REGION: us-west1
+  REGION: us-central1
   SERVICE_NAME: ai-market-pulse-app-dev
 
 jobs:
@@ -46,10 +46,14 @@ jobs:
           node-version: "20.x"
           cache: "npm"
 
+      - name: Create SA key file
+        run: echo '${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}' > ./service-account-key.json
+
       - name: Create .env
         run: |
           cat > .env << EOF
           VITE_GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
+          SERVICE_ACCOUNT_KEY_PATH=./service-account-key.json
           EOF
 
       - name: Authenticate GCP
@@ -60,9 +64,6 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
         with:
           project_id: ${{ env.PROJECT_ID }}
-
-      - name: Create SA key file
-        run: echo '${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}' > ./service-account-key.json
 
       - name: Deploy
         run: |
